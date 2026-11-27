@@ -1,0 +1,152 @@
+/* =========================================================================
+   Carta d'imbarco di lusso: blu notte, lamina champagne, perforazione,
+   aereo che segue la rotta, riflesso olografico che segue il tilt
+   ========================================================================= */
+
+.pass {
+  perspective: 1000px;
+  animation: pass-float 10s var(--ease-soft) infinite;
+}
+@keyframes pass-float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -7px; rotate: .6deg; }
+}
+
+.pass__card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --foil: 50%;
+  position: relative;
+  border-radius: 18px;
+  color: var(--ivory);
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(234, 213, 171, .12), transparent 50%),
+    linear-gradient(155deg, #1b1f52 0%, #0f1236 55%, #0a0b26 100%);
+  border: 1px solid rgba(234, 213, 171, .22);
+  box-shadow: 0 34px 60px -26px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .07);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform .7s var(--ease-out);
+  overflow: hidden;
+  /* tacche ai lati della perforazione */
+  -webkit-mask:
+    radial-gradient(circle 9px at 0 calc(100% - 64px), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% calc(100% - 64px), transparent 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 9px at 0 calc(100% - 64px), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% calc(100% - 64px), transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+.pass__main { padding: 20px 22px 18px; }
+.pass__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(234, 213, 171, .14);
+}
+.pass__brand {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: .95rem;
+  color: var(--champagne);
+}
+
+.pass__route {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0 14px;
+}
+.pass__airport b {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 2.35rem;
+  line-height: 1;
+  letter-spacing: .05em;
+  background: linear-gradient(180deg, #fff1d4, #d6b479 70%, #b8924f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.pass__airport small {
+  display: block;
+  margin-top: 6px;
+  font-size: .54rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.pass__airport--to { text-align: right; }
+.pass__flight { width: 100%; height: auto; color: var(--gold); overflow: visible; }
+.pass__plane { color: var(--warm-white); filter: drop-shadow(0 0 3px rgba(255, 230, 190, .7)); }
+
+.pass__details {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 12px 14px;
+}
+.pass__details dt {
+  font-size: .52rem;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 3px;
+}
+.pass__details dd {
+  font-family: var(--serif);
+  font-size: 1.06rem;
+  font-weight: 500;
+  color: var(--ivory);
+  line-height: 1.15;
+}
+
+.pass__stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 22px;
+  border-top: 1px dashed rgba(234, 213, 171, .3);
+  background: rgba(0, 0, 0, .14);
+}
+.pass__barcode {
+  flex: none;
+  width: 74px; height: 30px;
+  opacity: .7;
+  background: repeating-linear-gradient(90deg,
+    var(--champagne) 0 1px, transparent 1px 3px, var(--champagne) 3px 5px, transparent 5px 6px,
+    var(--champagne) 6px 7px, transparent 7px 10px, var(--champagne) 10px 13px, transparent 13px 14px);
+}
+.pass__note {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: .98rem;
+  line-height: 1.25;
+  color: var(--champagne);
+}
+
+.pass__foil {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 225, 200, .0) 40%, rgba(255, 210, 225, .12) 48%, rgba(200, 220, 255, .12) 54%, rgba(255, 240, 200, .0) 62%, transparent 70%);
+  background-size: 250% 100%;
+  background-position: var(--foil) 0;
+  mix-blend-mode: screen;
+  transition: background-position .6s var(--ease-out);
+  animation: foil 12s var(--ease-soft) infinite;
+}
+@keyframes foil { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+
+.pass[data-reveal]:not(.is-revealed) .pass__plane { opacity: 0; }
+
+@media (max-width: 380px) {
+  .pass__main { padding: 18px 16px 16px; }
+  .pass__airport b { font-size: 2rem; }
+  .pass__stub { padding: 0 16px; }
+}

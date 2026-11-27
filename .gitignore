@@ -1,3 +1,4 @@
-# File di prova in locale: non deve MAI finire nel repo
+# La lettera NON deve mai finire nel repo (è pubblico): sta nel Secret LETTERA su GitHub.
+# In locale lettera.json serve solo per l'anteprima.
 lettera.json
 lettera*.txt

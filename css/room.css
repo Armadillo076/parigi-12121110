@@ -1,0 +1,443 @@
+/* =========================================================================
+   La stanza: muro, finestra alla francese (ante aperte in 3D), ringhiera,
+   tende di velluto e voile, luce della lampada, flash dei fuochi
+   ========================================================================= */
+
+.room {
+  --frame: #b7a98f;
+  --frame-dark: #6e6352;
+  --wall-a: #13163a;
+  --wall-b: #0a0c26;
+  --wall-c: #05061a;
+  --halo: rgba(98, 112, 220, .2);
+  --lamp: rgba(255, 168, 96, .17);
+  perspective: 1600px;
+}
+
+.room__wall {
+  position: absolute; inset: -40px;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 42%, var(--wall-a) 0%, var(--wall-b) 55%, var(--wall-c) 100%);
+}
+/* grana leggerissima del muro, per non avere un gradiente "digitale" */
+.room__wall::after {
+  content: "";
+  position: absolute; inset: 0;
+  opacity: .32;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .6 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* boiserie e applique: solo dove c'è muro a sufficienza */
+.room__decor { position: absolute; inset: 0; will-change: transform; }
+.panel {
+  position: absolute;
+  border: 1px solid rgba(234, 213, 171, .07);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 7px rgba(0, 0, 0, .0), inset 0 0 0 8px rgba(234, 213, 171, .045), inset 0 0 60px rgba(0, 0, 0, .25);
+}
+.panel--l1, .panel--l2 { left: 4vw; right: calc(50% + var(--win-w) / 2 + 13vw); }
+.panel--r1, .panel--r2 { right: 4vw; left: calc(50% + var(--win-w) / 2 + 13vw); }
+.panel--l1, .panel--r1 { top: 9svh; height: 50svh; }
+.panel--l2, .panel--r2 { top: calc(9svh + 50svh + 3svh); bottom: 6svh; }
+.sconce {
+  position: absolute;
+  top: 31svh;
+  width: 8px; height: 26px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(#e7cc95, #8e6c3a);
+  box-shadow: 0 0 6px rgba(255, 200, 130, .6);
+}
+.sconce::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: -60px;
+  width: 260px; height: 260px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 190, 120, .2), rgba(255, 170, 110, .06) 40%, transparent 70%);
+  animation: sconce 9s var(--ease-soft) infinite;
+}
+.sconce--l { left: calc(50% - var(--win-w) / 2 - 10vw); }
+.sconce--r { right: calc(50% - var(--win-w) / 2 - 10vw); }
+.sconce--r::before { animation-delay: -4s; }
+@keyframes sconce { 50% { opacity: .78; transform: translateX(-50%) scale(.96); } }
+
+@media (max-width: 1099px) {
+  .panel, .sconce { display: none; }
+}
+
+/* luce della finestra sul muro e lampada calda */
+.room__halo {
+  position: absolute;
+  left: 50%; top: calc(var(--win-top) + var(--win-h) * .45);
+  width: calc(var(--win-w) * 3.2); height: calc(var(--win-h) * 1.7);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, var(--halo), transparent 62%);
+  animation: breathe-halo 12s var(--ease-soft) infinite;
+}
+@keyframes breathe-halo { 50% { opacity: .78; transform: translate(-50%, -50%) scale(1.03); } }
+.room__lamp {
+  position: absolute;
+  left: -20vw; bottom: -30svh;
+  width: 80vw; height: 80svh;
+  background: radial-gradient(circle, var(--lamp), transparent 65%);
+  animation: lamp 14s var(--ease-soft) infinite;
+}
+@keyframes lamp { 50% { opacity: .82; } }
+
+/* ---------------- la finestra ---------------- */
+
+.window {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: var(--win-top);
+  width: var(--win-w);
+  height: var(--win-h);
+  transform: translateX(-50%);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.window__opening {
+  position: absolute; inset: 0;
+  border-radius: 50% 50% 4px 4px / 15% 15% 4px 4px;
+  /* telaio fisso: bordo chiaro, una linea d'ombra, il chiarore notturno che entra */
+  box-shadow:
+    0 0 0 9px var(--frame),
+    0 0 0 10px var(--frame-dark),
+    0 0 0 11px rgba(0, 0, 0, .55),
+    0 30px 80px -10px rgba(0, 0, 0, .6),
+    0 0 140px 30px rgba(96, 108, 220, .14);
+}
+.window__opening::before {
+  /* luce della lampada sul telaio: più calda a sinistra, in ombra a destra */
+  content: "";
+  position: absolute; inset: -10px;
+  border-radius: inherit;
+  padding: 10px;
+  background: linear-gradient(100deg, rgba(255, 196, 140, .25), transparent 40%, rgba(0, 0, 0, .35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.window__view {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: linear-gradient(#05071a, #12103a 70%, #2a1a3a);
+  isolation: isolate;
+  cursor: crosshair;
+}
+.window__view canvas { display: block; width: 100%; height: 100%; animation: view-in 1.6s var(--ease-soft) both; }
+@keyframes view-in { from { opacity: 0; } }
+
+.window__railing {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 13%;
+  width: 100%;
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, .4));
+}
+
+.window__depth {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow:
+    inset 0 0 0 1px rgba(234, 213, 171, .22),
+    inset 26px 0 34px -16px rgba(0, 0, 0, .7),
+    inset -26px 0 34px -16px rgba(0, 0, 0, .75),
+    inset 0 30px 40px -18px rgba(0, 0, 0, .55),
+    inset 0 0 90px rgba(8, 8, 36, .45);
+}
+
+/* ante: due battenti che si aprono verso la stanza */
+.window__casements {
+  position: absolute; inset: 0;
+  perspective: 2600px;
+  perspective-origin: 50% 45%;
+  pointer-events: none;
+  z-index: 4;
+}
+.casement {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  transition: transform 3.6s cubic-bezier(.55, .02, .18, 1) .5s;
+}
+.casement--left {
+  left: 0;
+  transform-origin: 0 50%;
+  transform: rotateY(-81deg);
+  border-top-left-radius: 100% 15%;
+}
+.casement--right {
+  right: 0;
+  transform-origin: 100% 50%;
+  transform: rotateY(81deg);
+  border-top-right-radius: 100% 15%;
+}
+.is-loading .casement--left { transform: rotateY(-1deg); transition: none; }
+.is-loading .casement--right { transform: rotateY(1deg); transition: none; }
+
+.casement__frame {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  border: 7px solid var(--frame);
+  /* vetro: riflessi freddi della notte e caldi della stanza */
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, .02) 32%, transparent 48%, rgba(170, 182, 255, .08) 62%, rgba(255, 210, 160, .05) 100%),
+    rgba(20, 24, 60, .18);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .25);
+  overflow: hidden;
+}
+.casement--left .casement__frame { border-top-left-radius: 100% 15%; }
+.casement--right .casement__frame { border-top-right-radius: 100% 15%; }
+.casement__frame::after {
+  /* riflesso che scorre lentissimo sul vetro */
+  content: "";
+  position: absolute;
+  top: -20%; bottom: -20%;
+  width: 60%;
+  left: -80%;
+  background: linear-gradient(100deg, transparent, rgba(255, 245, 230, .14), transparent);
+  transform: skewX(-12deg);
+  animation: glass-glint 13s var(--ease-soft) infinite;
+}
+.casement--right .casement__frame::after { animation-delay: -6.5s; }
+@keyframes glass-glint {
+  0%, 55% { left: -80%; }
+  100% { left: 140%; }
+}
+.casement__frame i {
+  position: absolute;
+  left: 0; right: 0;
+  height: 5px;
+  background: linear-gradient(var(--frame), var(--frame-dark));
+}
+.casement__frame i:nth-child(1) { top: 30%; }
+.casement__frame i:nth-child(2) { top: 53%; }
+.casement__frame i:nth-child(3) { top: 76%; }
+.casement--left .casement__frame { border-right-width: 9px; }
+.casement--right .casement__frame { border-left-width: 9px; }
+.casement__handle {
+  position: absolute;
+  top: 48%;
+  width: 4px; height: 44px;
+  border-radius: 3px;
+  background: linear-gradient(#f3dca9, #9b763f);
+  box-shadow: 0 0 6px rgba(255, 210, 140, .45);
+}
+.casement--left .casement__handle { right: 1px; }
+.casement--right .casement__handle { left: 1px; }
+
+.window__sill {
+  position: absolute;
+  left: -26px; right: -26px;
+  top: calc(100% + 9px);
+  height: 16px;
+  border-radius: 3px;
+  background: linear-gradient(#e2d4b8 0%, #b6a585 35%, #6a5d48 100%);
+  box-shadow: 0 14px 30px -6px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 240, 210, .4) inset;
+}
+.window__sill::after {
+  content: "";
+  position: absolute;
+  left: 4%; right: 4%; top: 100%;
+  height: 8px;
+  background: linear-gradient(rgba(0, 0, 0, .55), transparent);
+  border-radius: 0 0 50% 50%;
+}
+
+.window__rod {
+  position: absolute;
+  left: calc(var(--win-w) * -.42);
+  right: calc(var(--win-w) * -.42);
+  top: -20px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(#f0d9a6, #8a6a3a);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+}
+.window__rod::before, .window__rod::after, .window__rod i {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 12px; height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbe7bd, #a07a40 70%);
+}
+.window__rod::before { left: -10px; }
+.window__rod::after { right: -10px; }
+.window__rod i { display: none; }
+
+@media (max-width: 700px) {
+  .window__rod { left: -14vw; right: -14vw; top: -16px; }
+  .window__sill { left: -14px; right: -14px; }
+  .casement__handle { height: 30px; }
+}
+
+/* ---------------- tende ---------------- */
+
+.curtain {
+  --cw: clamp(84px, calc(var(--win-w) * .34), 230px);
+  position: absolute;
+  top: calc(var(--win-top) - 36px);
+  height: calc(var(--win-h) + 86px);
+  width: var(--cw);
+  pointer-events: none;
+  z-index: 5;
+  transition: transform 4.2s cubic-bezier(.5, .02, .2, 1) .3s;
+  will-change: transform;
+}
+.curtain--left { left: calc(50% - var(--win-w) / 2 - var(--cw) * .62); transform-origin: 0 0; }
+.curtain--right { right: calc(50% - var(--win-w) / 2 - var(--cw) * .62); transform-origin: 100% 0; }
+.is-loading .curtain--left { transform: translateX(calc(var(--cw) * .35)); transition: none; }
+.is-loading .curtain--right { transform: translateX(calc(var(--cw) * -.35)); transition: none; }
+
+.curtain__sheer, .curtain__velvet { position: absolute; top: 0; bottom: 0; }
+.curtain__sheer {
+  /* voile: pieghe verticali morbide, quasi trasparenti; ondeggia con l'aria della finestra aperta */
+  width: 86%;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(246, 236, 218, .05) 0px, rgba(246, 236, 218, .16) 7px, rgba(246, 236, 218, .07) 15px,
+      rgba(246, 236, 218, .19) 23px, rgba(246, 236, 218, .04) 33px);
+  -webkit-mask: linear-gradient(transparent, #000 6%, #000 82%, rgba(0, 0, 0, .55));
+  mask: linear-gradient(transparent, #000 6%, #000 82%, rgba(0, 0, 0, .55));
+  transform-origin: 50% 0;
+  animation: sway 11s var(--ease-soft) infinite;
+}
+.curtain__sheer::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 20%, rgba(255, 236, 210, .1) 45%, transparent 70%);
+  background-size: 220% 100%;
+  animation: sheer-light 17s var(--ease-soft) infinite;
+}
+.curtain__velvet {
+  width: 44%;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .55), transparent 30%, rgba(0, 0, 0, .35) 55%, rgba(255, 190, 170, .06) 72%, rgba(0, 0, 0, .5)),
+    repeating-linear-gradient(90deg, #3a1530 0 14px, #26102a 22px, #451a36 34px);
+  box-shadow: 0 0 40px rgba(0, 0, 0, .6);
+}
+.curtain--left .curtain__sheer { right: 0; }
+.curtain--left .curtain__velvet { left: 0; border-radius: 0 0 40% 0 / 0 0 6% 0; }
+.curtain--right .curtain__sheer { left: 0; animation-delay: -5.5s; animation-direction: reverse; }
+.curtain--right .curtain__velvet { right: 0; border-radius: 0 0 0 40% / 0 0 0 6%; }
+@keyframes sway {
+  0%, 100% { transform: skewX(0deg) scaleX(1); }
+  30% { transform: skewX(.9deg) scaleX(1.015); }
+  65% { transform: skewX(-.6deg) scaleX(.99); }
+}
+@keyframes sheer-light {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+
+@media (max-width: 700px) {
+  .curtain { --cw: 64px; }
+  .curtain--left { left: -22px; }
+  .curtain--right { right: -22px; }
+  .curtain__velvet { width: 38%; }
+}
+
+/* ---------------- luci di contorno ---------------- */
+
+/* luce del giorno (il 12): entra dalla finestra e schiarisce il muro; al tramonto si scalda */
+.room__daylight {
+  position: absolute; inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: calc(var(--day, 0) * .75 + var(--golden, 0) * .55);
+  background:
+    radial-gradient(ellipse calc(var(--win-w) * 2.4) calc(var(--win-h) * 1.5) at 50% calc(var(--win-top) + var(--win-h) * .5),
+      rgb(calc(110 + var(--golden, 0) * 120) calc(118 + var(--golden, 0) * 40) calc(150 - var(--golden, 0) * 40) / .55), transparent 70%),
+    linear-gradient(rgb(70 78 110 / .35), rgb(70 78 110 / .2));
+  transition: opacity 3s var(--ease-soft);
+}
+
+.room__flash {
+  position: absolute; inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  background:
+    radial-gradient(ellipse calc(var(--win-w) * 1.6) calc(var(--win-h) * 1.1) at 50% calc(var(--win-top) + var(--win-h) * .4), var(--flash, #ffd9a0) 0%, transparent 70%);
+  mix-blend-mode: soft-light;
+}
+.room__vignette {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  background: radial-gradient(ellipse 85% 85% at 50% 45%, transparent 55%, rgba(2, 2, 10, .72) 100%);
+}
+/* sotto la finestra: abbassa muro e arredi, mai la vista su Parigi */
+.room__dim {
+  position: absolute; inset: 0;
+  background: var(--night-0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+/* scorrendo verso i dettagli (mobile) si abbassa tutta la scena, finestra compresa */
+.room__scroll {
+  position: absolute; inset: 0;
+  background: var(--night-0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+.room::after {
+  /* velo dell'ingresso */
+  content: "";
+  position: absolute; inset: 0;
+  z-index: 9;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2.2s var(--ease-soft) .15s;
+}
+.is-loading .room::after { opacity: 1; transition: none; }
+
+/* lettura e mezzanotte: la stanza si abbassa */
+.room__dim { transition: opacity 1.4s var(--ease-soft); }
+.is-reading .room__dim { opacity: .45 !important; }
+.is-midnight .room__dim { opacity: .7 !important; }
+.is-midnight .room__vignette { opacity: 1; }
+
+/* fallback senza WebGL */
+.view--fallback .fallback-sky {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1px 1px at 20% 18%, #fff8, transparent), radial-gradient(1px 1px at 70% 12%, #fff9, transparent),
+    radial-gradient(1.5px 1.5px at 84% 30%, #fffa, transparent), radial-gradient(1px 1px at 35% 34%, #fff7, transparent),
+    radial-gradient(1px 1px at 55% 24%, #fff8, transparent),
+    linear-gradient(#03051a, #0f1240 60%, #3a2148);
+}
+.view--fallback .fallback-tower {
+  position: absolute;
+  left: 50%; bottom: 10%;
+  height: 74%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 12px rgba(255, 170, 90, .55));
+  animation: fallback-breathe 9s var(--ease-soft) infinite;
+}
+@keyframes fallback-breathe { 50% { transform: translateX(-50%) translateY(-2px) scale(1.006); filter: drop-shadow(0 0 18px rgba(255, 170, 90, .7)); } }
+.view--fallback .fallback-roofs {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 18%;
+  background: linear-gradient(transparent, #04050e 30%);
+  clip-path: polygon(0 40%, 8% 40%, 10% 20%, 18% 20%, 20% 45%, 34% 45%, 36% 25%, 46% 25%, 48% 50%, 60% 50%, 62% 30%, 72% 30%, 74% 42%, 88% 42%, 90% 22%, 100% 22%, 100% 100%, 0 100%);
+}

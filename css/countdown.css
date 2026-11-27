@@ -1,0 +1,115 @@
+/* =========================================================================
+   Countdown: cifre grandi in Cormorant, che rotolano quando cambiano
+   ========================================================================= */
+
+.countdown {
+  position: relative;
+  padding: 26px 24px 24px;
+  text-align: center;
+  border-radius: 20px;
+  background:
+    linear-gradient(160deg, rgba(26, 28, 70, .5), rgba(10, 11, 32, .35));
+  border: 1px solid rgba(234, 213, 171, .13);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .04);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+/* angoli dorati */
+.countdown::before, .countdown::after {
+  content: "";
+  position: absolute;
+  width: 18px; height: 18px;
+  border: 1px solid var(--gold);
+  opacity: .55;
+}
+.countdown::before { top: 10px; left: 10px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+.countdown::after { bottom: 10px; right: 10px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+
+.countdown__label { margin-bottom: 14px; }
+
+.countdown__grid {
+  display: flex;
+  justify-content: center;
+}
+.cd-unit {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 6px;
+  position: relative;
+}
+.cd-unit + .cd-unit::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 14%;
+  height: 52%;
+  width: 1px;
+  background: linear-gradient(transparent, var(--hairline), transparent);
+}
+.cd-digits {
+  display: flex;
+  justify-content: center;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(2.3rem, 3.4vw, 3.3rem);
+  line-height: 1;
+  color: var(--warm-white);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  text-shadow: 0 0 24px rgba(234, 213, 171, .25);
+}
+.cd-slot {
+  position: relative;
+  display: inline-block;
+  width: .56em;
+  height: 1.08em;
+  overflow: hidden;
+}
+.cd-glyph {
+  position: absolute; inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cd-glyph.is-in { animation: digit-in .7s var(--ease-out) both; }
+.cd-glyph.is-out { animation: digit-out .7s var(--ease-out) forwards; }
+@keyframes digit-in {
+  from { transform: translateY(75%); opacity: 0; filter: blur(3px); }
+}
+@keyframes digit-out {
+  to { transform: translateY(-75%); opacity: 0; filter: blur(3px); }
+}
+.cd-unit[data-unit="seconds"] .cd-digits { color: var(--champagne); }
+.cd-name {
+  margin-top: 8px;
+  font-size: .56rem;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding-left: .26em;
+}
+
+.countdown__message {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.2;
+  color: var(--warm-white);
+  animation: msg-in 1.4s var(--ease-out) both;
+}
+@keyframes msg-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+.countdown__note {
+  margin-top: 14px;
+  font-size: .62rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding-left: .3em;
+}
+.countdown__note:empty, .countdown__label:empty { display: none; }
+
+@media (max-width: 380px) {
+  .countdown { padding: 22px 12px 20px; }
+  .cd-unit { padding: 0 3px; }
+  .cd-name { letter-spacing: .14em; font-size: .52rem; }
+}

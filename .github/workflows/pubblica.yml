@@ -1,13 +1,11 @@
-# Pubblica il sito su GitHub Pages.
-# La lettera sta nel Secret "LETTERA" e viene aggiunta al sito (come lettera.json)
-# solo dal giorno di sblocco in poi. Prima di quel giorno non esiste da nessuna parte.
+# Pubblica il sito su GitHub Pages a ogni push su main.
+# La lettera non è nel repo (che è pubblico): sta nel Secret "LETTERA" e qui diventa lettera.json.
+# È poi il sito a tenerla chiusa fino al 12 dicembre 2026 alle 00:00 (ora di Roma) e a chiedere il codice.
 name: Pubblica
 
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "17 5 * * *"     # ogni giorno alle 05:17 UTC (06:17 a Parigi in inverno)
   workflow_dispatch:          # pulsante "Run workflow" per lanciarlo a mano
 
 permissions:
@@ -31,21 +29,17 @@ jobs:
       - name: Prepara il sito
         env:
           LETTERA: ${{ secrets.LETTERA }}
-          # Giorno da cui la lettera esiste sul sito (meglio il giorno PRIMA della partenza).
-          # Poi si apre solo se lei è a Parigi. Si può cambiare senza commit da
-          # Settings > Secrets and variables > Actions > Variables (nome: DATA_SBLOCCO)
-          DATA_SBLOCCO: ${{ vars.DATA_SBLOCCO || '2026-12-11' }}
         shell: bash
         run: |
           mkdir _site
           cp index.html _site/
+          cp -r css js _site/
           if [ -d foto ]; then cp -r foto _site/; fi
-          OGGI=$(TZ=Europe/Paris date +%F)
-          if [ -n "$LETTERA" ] && [[ ! "$OGGI" < "$DATA_SBLOCCO" ]]; then
+          if [ -n "$LETTERA" ]; then
             printf '%s' "$LETTERA" | jq -Rs '{testo: .}' > _site/lettera.json
             echo "Lettera inclusa nel sito."
           else
-            echo "Lettera non inclusa (ancora)."
+            echo "Secret LETTERA vuoto: il sito mostrerà il segnaposto."
           fi
 
       - uses: actions/configure-pages@v5
