@@ -316,7 +316,7 @@
   animation: pill-in .7s var(--ease-out) both;
 }
 .status-pill__body { display: flex; flex-direction: column; gap: 4px; }
-.status-pill__heart { display: inline-block; width: .8em; color: var(--rose); vertical-align: -.05em; }
+.status-pill__heart { display: inline-block; width: .8em; color: #f2994a; vertical-align: -.05em; }
 .status-pill__heart svg { width: 100%; height: auto; animation: beat 2.2s var(--ease-soft) infinite; }
 .status-pill__until {
   font-family: var(--sans);
