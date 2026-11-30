@@ -219,6 +219,8 @@ body[data-mode="festa"] .masthead__place { display: none; }
 }
 body:has(.whisper__box) .envelope-hint { opacity: 0; }
 .whisper { transition: opacity .8s var(--ease-soft); }
+/* mentre la busta mostra il suo avviso ("Non ancora…") la frase sussurrata aspetta: non si sovrappongono */
+body:has(.status-pill) .whisper { opacity: 0; }
 .is-midnight .whisper, .is-midnight-soon .whisper { opacity: 0; }
 .whisper__box {
   padding: 12px 20px;
